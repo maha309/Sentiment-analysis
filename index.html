@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ReviewAI — Intelligence Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #08090d;
+      --surface: #0f1117;
+      --surface2: #161920;
+      --border: #1e2130;
+      --border2: #262a3a;
+      --accent: #6c63ff;
+      --accent2: #a78bfa;
+      --green: #22d3a0;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --blue: #38bdf8;
+      --text: #e8eaf2;
+      --muted: #6b7280;
+      --muted2: #9ca3af;
+      --amazon: #ff9900;
+      --flipkart: #2874f0;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+ 
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+ 
+    /* Grid bg */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(108,99,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108,99,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+ 
+    /* NAVBAR */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(8,9,13,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .logo-dot {
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(1.3)} }
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      background: rgba(108,99,255,0.15);
+      border: 1px solid rgba(108,99,255,0.3);
+      border-radius: 20px;
+      color: var(--accent2);
+      letter-spacing: 1px;
+    }
+ 
+    /* LAYOUT */
+    .main {
+      position: relative; z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px 120px;
+    }
+ 
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 48px 0 40px;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent2);
+      background: rgba(108,99,255,0.08);
+      border: 1px solid rgba(108,99,255,0.2);
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-family: var(--font-head);
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #e8eaf2 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      margin-top: 12px;
+      color: var(--muted2);
+      font-size: 15px;
+      max-width: 480px;
+      margin-inline: auto;
+    }
+ 
+    /* SEARCH CARD */
+    .search-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 32px;
+    }
+    .search-card h2 {
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .input-row {
+      display: flex; gap: 12px;
+    }
+    .input-row input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-row input:focus { border-color: var(--accent); }
+    .input-row input::placeholder { color: var(--muted); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 14px 28px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      white-space: nowrap;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary.loading { opacity: 0.6; pointer-events: none; }
+ 
+    /* SECTION TITLE */
+    .section-title {
+      font-family: var(--font-head);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+ 
+    /* PLATFORM SCORE CARDS */
+    .platform-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .platform-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+    .platform-card:hover { transform: translateY(-2px); }
+    .platform-card.winner {
+      border-color: var(--green);
+      box-shadow: 0 0 30px rgba(34,211,160,0.1);
+    }
+    .platform-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+    .platform-card.amazon::before { background: var(--amazon); }
+    .platform-card.flipkart::before { background: var(--flipkart); }
+    .platform-card.winner::before { background: var(--green); }
+    .platform-name {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .platform-card.amazon .platform-name { color: var(--amazon); }
+    .platform-card.flipkart .platform-name { color: var(--flipkart); }
+    .platform-score {
+      font-family: var(--font-mono);
+      font-size: 48px;
+      font-weight: 500;
+      line-height: 1;
+    }
+    .winner-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 1px;
+      background: rgba(34,211,160,0.15);
+      border: 1px solid rgba(34,211,160,0.3);
+      color: var(--green);
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-top: 8px;
+    }
+ 
+    /* WINNER BANNER */
+    .winner-banner {
+      background: linear-gradient(135deg, rgba(34,211,160,0.08), rgba(108,99,255,0.08));
+      border: 1px solid rgba(34,211,160,0.2);
+      border-radius: 14px;
+      padding: 20px 28px;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .winner-banner .label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+    .winner-banner .name {
+      font-family: var(--font-head);
+      font-size: 28px;
+      font-weight: 800;
+    }
+ 
+    /* METRICS GRID */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .metric-value {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .metric-value.positive { color: var(--green); }
+    .metric-value.negative { color: var(--red); }
+    .metric-value.neutral  { color: var(--amber); }
+    .metric-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+ 
+    /* CHARTS ROW */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .chart-card h3 {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted2);
+      margin-bottom: 20px;
+    }
+    canvas { max-height: 220px; }
+ 
+    /* HEATMAP */
+    .heatmap-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .heatmap-card h3 {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted2);
+      margin-bottom: 20px;
+    }
+    .heatmap-grid {
+      display: grid;
+      gap: 3px;
+    }
+    .heatmap-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .heatmap-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      width: 80px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .heatmap-cells {
+      display: flex;
+      gap: 3px;
+      flex: 1;
+    }
+    .heatmap-cell {
+      flex: 1;
+      height: 36px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      transition: transform 0.15s;
+      cursor: default;
+      position: relative;
+    }
+    .heatmap-cell:hover { transform: scale(1.08); z-index: 2; }
+    .heatmap-cell:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e2130;
+      border: 1px solid var(--border2);
+      color: var(--text);
+      font-size: 10px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .heatmap-col-labels {
+      display: flex;
+      gap: 3px;
+      padding-left: 86px;
+      margin-bottom: 6px;
+    }
+    .heatmap-col-label {
+      flex: 1;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .legend-scale {
+      display: flex;
+      gap: 3px;
+    }
+    .legend-swatch {
+      width: 16px; height: 12px;
+      border-radius: 2px;
+    }
+ 
+    /* REVIEW BREAKDOWN TABLE */
+    .breakdown-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 32px;
+      overflow-x: auto;
+    }
+    .breakdown-card h3 {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted2);
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead tr {
+      border-bottom: 1px solid var(--border2);
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 8px 12px;
+      text-align: left;
+    }
+    td {
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted2);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .review-text { color: var(--text); max-width: 260px; }
+    .pill {
+      display: inline-flex; align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    .pill-green  { background: rgba(34,211,160,0.12); color: var(--green);  border: 1px solid rgba(34,211,160,0.25); }
+    .pill-red    { background: rgba(248,113,113,0.12); color: var(--red);   border: 1px solid rgba(248,113,113,0.25); }
+    .pill-amber  { background: rgba(251,191,36,0.12);  color: var(--amber); border: 1px solid rgba(251,191,36,0.25); }
+    .pill-purple { background: rgba(108,99,255,0.12); color: var(--accent2); border: 1px solid rgba(108,99,255,0.25); }
+    .pill-gray   { background: rgba(107,114,128,0.12); color: var(--muted2); border: 1px solid rgba(107,114,128,0.25); }
+    .pill-blue   { background: rgba(56,189,248,0.12);  color: var(--blue);  border: 1px solid rgba(56,189,248,0.25); }
+ 
+    /* HIDDEN */
+    .hidden { display: none !important; }
+ 
+    /* CHATBOT */
+    #chat-bubble {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      z-index: 200;
+    }
+    .chat-toggle {
+      width: 56px; height: 56px;
+      background: var(--accent);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 24px rgba(108,99,255,0.5);
+      transition: transform 0.2s;
+      font-size: 22px;
+    }
+    .chat-toggle:hover { transform: scale(1.1); }
+    .chat-unread {
+      position: absolute;
+      top: -2px; right: -2px;
+      width: 16px; height: 16px;
+      background: var(--red);
+      border-radius: 50%;
+      font-size: 9px;
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+    .chat-panel {
+      position: absolute;
+      bottom: 70px; right: 0;
+      width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      display: flex; flex-direction: column;
+      height: 520px;
+      animation: chatSlide 0.25s ease;
+    }
+    @keyframes chatSlide {
+      from { opacity:0; transform:translateY(12px) scale(0.97); }
+      to   { opacity:1; transform:translateY(0) scale(1); }
+    }
+    .chat-header {
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .chat-avatar {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .chat-header-info .name {
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .chat-header-info .status {
+      font-size: 11px;
+      color: var(--green);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .status-dot {
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border2) transparent;
+    }
+    .msg {
+      max-width: 85%;
+      animation: msgIn 0.2s ease;
+    }
+    @keyframes msgIn {
+      from { opacity:0; transform:translateY(6px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .msg.bot { align-self: flex-start; }
+    .msg.user { align-self: flex-end; }
+    .msg-bubble {
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .msg.bot .msg-bubble {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.user .msg-bubble {
+      background: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-time {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+    .msg.user .msg-time { text-align: right; }
+    .chat-suggestions {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding: 0 16px 12px;
+    }
+    .suggestion-chip {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 5px 10px;
+      background: rgba(108,99,255,0.1);
+      border: 1px solid rgba(108,99,255,0.25);
+      border-radius: 20px;
+      color: var(--accent2);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .suggestion-chip:hover { background: rgba(108,99,255,0.2); }
+    .chat-input-row {
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; gap: 8px;
+    }
+    .chat-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .chat-input:focus { border-color: var(--accent); }
+    .chat-input::placeholder { color: var(--muted); }
+    .chat-send {
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      width: 40px; height: 40px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      transition: opacity 0.2s;
+    }
+    .chat-send:hover { opacity: 0.8; }
+ 
+    /* Typing indicator */
+    .typing-dots {
+      display: flex; gap: 4px; padding: 4px 0;
+    }
+    .typing-dots span {
+      width: 6px; height: 6px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: blink 1.2s infinite;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+ 
+    /* LOADING SPINNER */
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+ 
+    /* PROGRESS BARS */
+    .progress-bar {
+      height: 4px;
+      background: var(--border2);
+      border-radius: 2px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 1s ease;
+    }
+ 
+    @media (max-width: 768px) {
+      .metrics-grid { grid-template-columns: 1fr 1fr; }
+      .charts-row   { grid-template-columns: 1fr; }
+      .platform-grid { grid-template-columns: 1fr; }
+      .chat-panel   { width: 320px; }
+    }
+  </style>
+</head>
+<body>
+ 
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-dot"></div>
+    ReviewAI
+  </div>
+  <span class="nav-badge">INTELLIGENCE v2.0</span>
+</nav>
+ 
+<div class="main">
+ 
+  <!-- HERO -->
+  <div class="hero">
+    
+    <h1>Review Intelligence<br/>Dashboard</h1>
+    <p>Deep sentiment analysis, emotion detection, sarcasm scoring and platform comparison — in real time.</p>
+  </div>
+ 
+  <!-- SEARCH -->
+  <div class="search-card">
+    <h2>Search Product</h2>
+    <div class="input-row">
+      <input id="productInput" type="text" placeholder="Enter product name (e.g. iPhone 15, Samsung TV…)" />
+      <button class="btn-primary" id="compareBtn" onclick="runCompare()">
+        <span id="btnText">Compare</span>
+        <div id="btnSpinner" class="spinner hidden"></div>
+      </button>
+    </div>
+  </div>
+ 
+  <!-- RESULTS (hidden until compare) -->
+  <div id="resultsSection" class="hidden">
+ 
+    <!-- PLATFORM SCORES -->
+    <div class="section-title">Platform Scores</div>
+    <div class="platform-grid">
+      <div class="platform-card amazon" id="amazonCard">
+        <div class="platform-name">Amazon</div>
+        <div class="platform-score" id="amazonScore">0</div>
+        <div class="progress-bar"><div class="progress-fill" id="amazonBar" style="width:0%;background:var(--amazon)"></div></div>
+        <div id="amazonBadge" class="hidden winner-badge">🏆 WINNER</div>
+      </div>
+      <div class="platform-card flipkart" id="flipkartCard">
+        <div class="platform-name">Flipkart</div>
+        <div class="platform-score" id="flipkartScore">0</div>
+        <div class="progress-bar"><div class="progress-fill" id="flipkartBar" style="width:0%;background:var(--flipkart)"></div></div>
+        <div id="flipkartBadge" class="hidden winner-badge">🏆 WINNER</div>
+      </div>
+    </div>
+ 
+    <!-- WINNER BANNER -->
+    <div class="winner-banner" id="winnerBanner">
+      <div class="label">Recommended Platform</div>
+      <div class="name" id="winnerName">—</div>
+    </div>
+ 
+    <!-- METRICS -->
+    <div class="section-title">Review Metrics</div>
+    <div class="metrics-grid" id="metricsGrid">
+      <!-- injected by JS -->
+    </div>
+ 
+    <!-- CHARTS -->
+    <div class="section-title">Sentiment Distribution</div>
+    <div class="charts-row">
+      <div class="chart-card">
+        <h3>Amazon — Sentiment Breakdown</h3>
+        <canvas id="amazonChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Flipkart — Sentiment Breakdown</h3>
+        <canvas id="flipkartChart"></canvas>
+      </div>
+    </div>
+ 
+    <!-- HEATMAP -->
+    <div class="section-title">Emotion Heatmap</div>
+    <div class="heatmap-card">
+      <h3>Review Emotion Intensity — Both Platforms</h3>
+      <div class="heatmap-col-labels" id="heatmapColLabels"></div>
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+      <div class="heatmap-legend">
+        <span>Low</span>
+        <div class="legend-scale" id="legendScale"></div>
+        <span>High</span>
+      </div>
+    </div>
+ 
+    <!-- REVIEW TABLE -->
+    <div class="section-title">Review Breakdown</div>
+    <div class="breakdown-card">
+      <h3>Individual Review Analysis</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th>Review</th>
+            <th>Sentiment</th>
+            <th>Emotion</th>
+            <th>Sarcasm</th>
+            <th>Fake</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody id="reviewTableBody"></tbody>
+      </table>
+    </div>
+ 
+  </div>
+</div>
+ 
+<!-- CHATBOT -->
+<div id="chat-bubble">
+  <div class="chat-panel hidden" id="chatPanel">
+    <div class="chat-header">
+      <div class="chat-avatar">🤖</div>
+      <div class="chat-header-info">
+        <div class="name">ReviewAI Assistant</div>
+        <div class="status"><span class="status-dot"></span> Online</div>
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-suggestions" id="chatSuggestions">
+      <span class="suggestion-chip" onclick="sendSuggestion(this)">Which platform is better?</span>
+      <span class="suggestion-chip" onclick="sendSuggestion(this)">Explain the scores</span>
+      <span class="suggestion-chip" onclick="sendSuggestion(this)">What does sarcasm mean here?</span>
+      <span class="suggestion-chip" onclick="sendSuggestion(this)">Summarize results</span>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" placeholder="Ask about the analysis…" onkeydown="if(event.key==='Enter')sendChat()"/>
+      <button class="chat-send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+  <div style="position:relative">
+    <button class="chat-toggle" onclick="toggleChat()">💬</button>
+    <div class="chat-unread hidden" id="chatUnread">1</div>
+  </div>
+</div>
+ 
+<script>
+// ─── State ───────────────────────────────────────────────
+let lastData = null;
+let amazonChartInst = null;
+let flipkartChartInst = null;
+const API = 'http://127.0.0.1:5000';
+ 
+// ─── Compare ─────────────────────────────────────────────
+async function runCompare() {
+  const product = document.getElementById('productInput').value.trim();
+  if (!product) { alert('Enter a product name first.'); return; }
+ 
+  const btn = document.getElementById('compareBtn');
+  document.getElementById('btnText').textContent = 'Analyzing…';
+  document.getElementById('btnSpinner').classList.remove('hidden');
+  btn.classList.add('loading');
+ 
+  try {
+    const res  = await fetch(`${API}/compare`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product })
+    });
+    const data = await res.json();
+    lastData = data;
+    renderResults(data);
+    document.getElementById('chatUnread').classList.remove('hidden');
+  } catch (e) {
+    alert('Cannot connect to backend. Make sure Flask is running on port 5000.');
+  } finally {
+    document.getElementById('btnText').textContent = 'Compare';
+    document.getElementById('btnSpinner').classList.add('hidden');
+    btn.classList.remove('loading');
+  }
+}
+ 
+// ─── Render ───────────────────────────────────────────────
+function renderResults(data) {
+  document.getElementById('resultsSection').classList.remove('hidden');
+ 
+  const a = data.amazon_score;
+  const f = data.flipkart_score;
+  const max = Math.max(Math.abs(a), Math.abs(f), 1);
+ 
+  // Scores
+  animateCount('amazonScore', a);
+  animateCount('flipkartScore', f);
+  setTimeout(() => {
+    document.getElementById('amazonBar').style.width = Math.max(0, (a/max)*100) + '%';
+    document.getElementById('flipkartBar').style.width = Math.max(0, (f/max)*100) + '%';
+  }, 100);
+ 
+  // Winner highlight
+  const isAmazon = a >= f;
+  document.getElementById('amazonCard').classList.toggle('winner', isAmazon);
+  document.getElementById('flipkartCard').classList.toggle('winner', !isAmazon);
+  document.getElementById('amazonBadge').classList.toggle('hidden', !isAmazon);
+  document.getElementById('flipkartBadge').classList.toggle('hidden', isAmazon);
+  document.getElementById('winnerName').textContent = '🏆 ' + data.best + ' wins';
+ 
+  // Metrics
+  renderMetrics(data);
+ 
+  // Charts
+  renderCharts(data);
+ 
+  // Heatmap
+  renderHeatmap(data);
+ 
+  // Table
+  renderTable(data);
+ 
+  // Scroll to results
+  setTimeout(() => document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+ 
+function animateCount(id, target) {
+  const el = document.getElementById(id);
+  const start = 0, dur = 800, step = 16;
+  const inc = (target - start) / (dur / step);
+  let cur = start;
+  const t = setInterval(() => {
+    cur += inc;
+    if ((inc > 0 && cur >= target) || (inc < 0 && cur <= target)) { cur = target; clearInterval(t); }
+    el.textContent = Math.round(cur);
+  }, step);
+}
+ 
+// ─── Metrics ──────────────────────────────────────────────
+function renderMetrics(data) {
+  const aR = data.amazon_reviews   || [];
+  const fR = data.flipkart_reviews || [];
+  const all = [...aR, ...fR];
+ 
+  const totalPos = all.filter(r => r.sentiment === 'Positive').length;
+  const totalNeg = all.filter(r => r.sentiment === 'Negative').length;
+  const totalSarc = all.filter(r => r.sarcasm).length;
+  const totalFake = all.filter(r => r.fake_review === 'Fake').length;
+ 
+  const metrics = [
+    { label: 'Positive reviews',  value: totalPos,  cls: 'positive', sub: `of ${all.length} total` },
+    { label: 'Negative reviews',  value: totalNeg,  cls: 'negative', sub: `of ${all.length} total` },
+    { label: 'Sarcastic detected', value: totalSarc, cls: 'neutral', sub: 'hybrid model + rules' },
+    { label: 'Fake reviews',      value: totalFake, cls: 'negative', sub: 'length + pattern check' },
+  ];
+ 
+  const grid = document.getElementById('metricsGrid');
+  grid.innerHTML = metrics.map(m => `
+    <div class="metric-card">
+      <div class="metric-label">${m.label}</div>
+      <div class="metric-value ${m.cls}">${m.value}</div>
+      <div class="metric-sub">${m.sub}</div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${Math.min(100,(m.value/Math.max(all.length,1))*100)}%;background:${m.cls==='positive'?'var(--green)':m.cls==='negative'?'var(--red)':'var(--amber)'}"></div>
+      </div>
+    </div>
+  `).join('');
+}
+ 
+// ─── Charts ───────────────────────────────────────────────
+function renderCharts(data) {
+  const count = (arr, s) => arr.filter(r => r.sentiment === s).length;
+ 
+  const makeData = (arr) => ({
+    labels: ['Positive','Neutral','Negative'],
+    datasets: [{
+      data: [count(arr,'Positive'), count(arr,'Neutral'), count(arr,'Negative')],
+      backgroundColor: ['rgba(34,211,160,0.75)','rgba(251,191,36,0.75)','rgba(248,113,113,0.75)'],
+      borderColor:     ['#22d3a0','#fbbf24','#f87171'],
+      borderWidth: 1,
+      borderRadius: 4
+    }]
+  });
+ 
+  const opts = {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#9ca3af', font: { family: 'DM Mono', size: 11 }, boxWidth: 12 } }
+    },
+    scales: {
+      x: { ticks: { color: '#6b7280', font: { family: 'DM Mono', size: 10 } }, grid: { color: 'rgba(30,33,48,0.8)' } },
+      y: { ticks: { color: '#6b7280', font: { family: 'DM Mono', size: 10 }, stepSize: 1 }, grid: { color: 'rgba(30,33,48,0.8)' }, beginAtZero: true }
+    }
+  };
+ 
+  if (amazonChartInst) amazonChartInst.destroy();
+  if (flipkartChartInst) flipkartChartInst.destroy();
+ 
+  amazonChartInst   = new Chart(document.getElementById('amazonChart'),   { type: 'bar', data: makeData(data.amazon_reviews   || []), options: opts });
+  flipkartChartInst = new Chart(document.getElementById('flipkartChart'), { type: 'bar', data: makeData(data.flipkart_reviews || []), options: opts });
+}
+ 
+// ─── Heatmap ──────────────────────────────────────────────
+function renderHeatmap(data) {
+  const emotions = ['joy','anger','sadness','fear','surprise','disgust','neutral'];
+  const platforms = [
+    { name: 'Amazon',   reviews: data.amazon_reviews   || [] },
+    { name: 'Flipkart', reviews: data.flipkart_reviews || [] }
+  ];
+ 
+  // Count emotions per platform
+  const matrix = platforms.map(p => {
+    const counts = {};
+    emotions.forEach(e => counts[e] = 0);
+    p.reviews.forEach(r => {
+      const em = (r.emotion||'').toLowerCase();
+      if (counts[em] !== undefined) counts[em]++;
+    });
+    return { name: p.name, counts };
+  });
+ 
+  const maxVal = Math.max(...matrix.flatMap(r => emotions.map(e => r.counts[e])), 1);
+ 
+  // Color scale: dark purple → bright green
+  function heatColor(v, max) {
+    const t = v / max;
+    if (t === 0) return { bg: 'rgba(30,33,48,0.6)', color: '#6b7280' };
+    const r = Math.round(108 + (34-108)*t);
+    const g = Math.round(99  + (211-99)*t);
+    const b = Math.round(255 + (160-255)*t);
+    return { bg: `rgba(${r},${g},${b},${0.2 + t*0.7})`, color: t > 0.5 ? '#08090d' : '#e8eaf2' };
+  }
+ 
+  // Col labels
+  const colLabels = document.getElementById('heatmapColLabels');
+  colLabels.innerHTML = emotions.map(e => `<div class="heatmap-col-label">${e}</div>`).join('');
+ 
+  // Grid rows
+  const grid = document.getElementById('heatmapGrid');
+  grid.innerHTML = matrix.map(row => `
+    <div class="heatmap-row">
+      <div class="heatmap-label">${row.name}</div>
+      <div class="heatmap-cells">
+        ${emotions.map(e => {
+          const v = row.counts[e];
+          const { bg, color } = heatColor(v, maxVal);
+          return `<div class="heatmap-cell" style="background:${bg};color:${color}" data-tip="${row.name} · ${e}: ${v} review${v!==1?'s':''}">${v > 0 ? v : ''}</div>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+ 
+  // Legend
+  const legend = document.getElementById('legendScale');
+  legend.innerHTML = [0,0.2,0.4,0.6,0.8,1].map(t => {
+    const { bg } = heatColor(t, 1);
+    return `<div class="legend-swatch" style="background:${bg}"></div>`;
+  }).join('');
+}
+ 
+// ─── Table ────────────────────────────────────────────────
+function renderTable(data) {
+  const rows = [
+    ...(data.amazon_reviews   || []).map(r => ({ ...r, platform: 'Amazon'   })),
+    ...(data.flipkart_reviews || []).map(r => ({ ...r, platform: 'Flipkart' }))
+  ];
+ 
+  const sentClass = s => s==='Positive'?'pill-green':s==='Negative'?'pill-red':'pill-amber';
+  const platColor = p => p==='Amazon'?'style="color:var(--amazon)"':'style="color:var(--flipkart)"';
+ 
+  document.getElementById('reviewTableBody').innerHTML = rows.map(r => `
+    <tr>
+      <td ${platColor(r.platform)}><b>${r.platform}</b></td>
+      <td class="review-text">${r.text || '—'}</td>
+      <td><span class="pill ${sentClass(r.sentiment)}">${r.sentiment}</span></td>
+      <td><span class="pill pill-purple">${r.emotion || '—'}</span></td>
+      <td><span class="pill ${r.sarcasm?'pill-amber':'pill-gray'}">${r.sarcasm?'Yes':'No'}</span></td>
+      <td><span class="pill ${r.fake_review==='Fake'?'pill-red':'pill-blue'}">${r.fake_review || 'Genuine'}</span></td>
+      <td><span class="pill pill-gray">${r.review_score || '—'}</span></td>
+    </tr>
+  `).join('');
+}
+ 
+// ─── CHATBOT ──────────────────────────────────────────────
+let chatOpen = false;
+let chatBooted = false;
+ 
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chatPanel').classList.toggle('hidden', !chatOpen);
+  document.getElementById('chatUnread').classList.add('hidden');
+  if (chatOpen && !chatBooted) {
+    chatBooted = true;
+    addBotMsg("Hi! I'm your ReviewAI assistant. Run a product comparison and I can explain the results, scores, emotions and more. Ask me anything! 🚀");
+  }
+}
+ 
+function addBotMsg(text) {
+  const msgs = document.getElementById('chatMessages');
+  const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${now}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+ 
+function addUserMsg(text) {
+  const msgs = document.getElementById('chatMessages');
+  const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${now}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+ 
+function showTyping() {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg bot'; div.id = 'typingMsg';
+  div.innerHTML = `<div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+ 
+function removeTyping() {
+  const t = document.getElementById('typingMsg');
+  if (t) t.remove();
+}
+ 
+function generateBotReply(q) {
+  const query = q.toLowerCase();
+  if (!lastData) return "Run a comparison first by entering a product name above, then I can analyze the results for you!";
+ 
+  const a = lastData.amazon_score, f = lastData.flipkart_score;
+  const aR = lastData.amazon_reviews || [], fR = lastData.flipkart_reviews || [];
+  const all = [...aR, ...fR];
+ 
+  if (query.includes('winner') || query.includes('better') || query.includes('best') || query.includes('platform')) {
+    return `Based on the analysis, <b>${lastData.best}</b> is the recommended platform with a score of <b>${lastData.best==='Amazon'?a:f}</b> vs ${lastData.best==='Amazon'?f:a}. This means ${lastData.best} has a higher ratio of positive reviews weighted by sentiment strength.`;
+  }
+  if (query.includes('score') || query.includes('explain')) {
+    return `Scores are calculated per review: <b>Positive = +2</b>, <b>Neutral = +1</b>, <b>Negative = -1</b>. Amazon total: <b>${a}</b>, Flipkart total: <b>${f}</b>. Sarcasm detection also flips Positive → Negative when detected, making scores more accurate.`;
+  }
+  if (query.includes('sarcasm')) {
+    const sarc = all.filter(r => r.sarcasm).length;
+    return `<b>${sarc}</b> review${sarc!==1?'s were':' was'} flagged as sarcastic. This uses a hybrid approach: the <b>cardiffnlp/twitter-roberta-base-irony</b> model plus a contradiction rule (positive + negative words in same review). Sarcastic positives are flipped to Negative.`;
+  }
+  if (query.includes('emotion') || query.includes('heatmap')) {
+    const emotions = all.map(r => r.emotion).filter(Boolean);
+    const freq = {};
+    emotions.forEach(e => freq[e] = (freq[e]||0)+1);
+    const top = Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
+    return `The heatmap shows emotion intensity per platform. The most common emotion across all reviews is <b>${top?top[0]:'—'}</b> (${top?top[1]:0} occurrences). Detected by <b>j-hartmann/emotion-english-distilroberta-base</b> which classifies into joy, anger, sadness, fear, surprise, disgust, and neutral.`;
+  }
+  if (query.includes('fake')) {
+    const fakes = all.filter(r => r.fake_review==='Fake').length;
+    return `<b>${fakes}</b> review${fakes!==1?'s were':' was'} flagged as potentially fake. Detection is based on review length (under 3 words = suspicious), repetitive patterns, and suspicious keyword density. This is a lightweight heuristic — production systems use more advanced models.`;
+  }
+  if (query.includes('summar') || query.includes('overview') || query.includes('result')) {
+    const pos = all.filter(r=>r.sentiment==='Positive').length;
+    const neg = all.filter(r=>r.sentiment==='Negative').length;
+    return `<b>Summary:</b> Analyzed ${all.length} reviews total. ${pos} positive, ${neg} negative. Amazon scored <b>${a}</b>, Flipkart scored <b>${f}</b>. Recommended platform: <b>${lastData.best}</b>. 🏆`;
+  }
+  if (query.includes('amazon')) {
+    const pos = aR.filter(r=>r.sentiment==='Positive').length;
+    return `Amazon has <b>${aR.length}</b> reviews analyzed. <b>${pos}</b> positive, ${aR.filter(r=>r.sentiment==='Negative').length} negative. Overall score: <b>${a}</b>.`;
+  }
+  if (query.includes('flipkart')) {
+    const pos = fR.filter(r=>r.sentiment==='Positive').length;
+    return `Flipkart has <b>${fR.length}</b> reviews analyzed. <b>${pos}</b> positive, ${fR.filter(r=>r.sentiment==='Negative').length} negative. Overall score: <b>${f}</b>.`;
+  }
+  return `I can answer questions about the scores, emotions, heatmap, sarcasm detection, fake reviews, or give you a full summary. What would you like to know about the <b>${document.getElementById('productInput').value || 'product'}</b> analysis?`;
+}
+ 
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addUserMsg(text);
+  document.getElementById('chatSuggestions').innerHTML = '';
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    addBotMsg(generateBotReply(text));
+  }, 700 + Math.random() * 400);
+}
+ 
+function sendSuggestion(el) {
+  document.getElementById('chatInput').value = el.textContent;
+  sendChat();
+}
+</script>
+</body>
+</html>
