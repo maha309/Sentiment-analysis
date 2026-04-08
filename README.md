@@ -57,7 +57,7 @@ AI chatbot for explanation
 
 =>Installation & Run
 # Clone repo
-git clone https://github.com/your-username/ReviewAI.git
+git clone https://github.com/Kaviyadevi2027/ReviewAI.git
 # Go to project folder
 cd ReviewAI
 # Install dependencies
